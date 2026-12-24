@@ -1,0 +1,5 @@
+# Generated outputs (never commit)
+cache/
+dist/
+plugins/
+*.zip

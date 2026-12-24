@@ -1,0 +1,140 @@
+name: Build and publish plugin bundle
+
+on:
+  push:
+    paths:
+      - 'plugins.txt'
+  workflow_dispatch:
+    inputs:
+      jenkinsVersion:
+        description: 'Target Jenkins core version'
+        required: false
+        default: '2.506'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve and download plugins
+        run: >
+          pwsh -NoProfile -File scripts/download-plugins.ps1
+          -JenkinsVersion "${{ inputs.jenkinsVersion || '2.506' }}"
+          -OutputDirectory dist/plugins
+
+      - name: Add INSTALL.md to the bundle
+        run: cp INSTALL.md dist/plugins/INSTALL.md
+
+      - name: Pack bundle
+        run: |
+          CORE="${{ inputs.jenkinsVersion || '2.506' }}"
+          cd dist
+          zip -r "../jenkins-${CORE}-alpine-jdk21-amd64-plugins.zip" plugins
+
+      - name: Upload bundle artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: plugin-bundle
+          path: jenkins-*-alpine-jdk21-amd64-plugins.zip
+          if-no-files-found: error
+
+  smoke-test:
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: plugin-bundle
+
+      - name: Unpack bundle
+        run: |
+          unzip jenkins-*-alpine-jdk21-amd64-plugins.zip -d bundle
+          ls bundle/plugins | head -5
+          test -f bundle/plugins/plugins-manifest.json
+          test -f bundle/plugins/INSTALL.md
+
+      - name: Boot Jenkins with the bundle
+        run: |
+          CORE="${{ inputs.jenkinsVersion || '2.506' }}"
+          docker run -d --name jenkins-smoke -p 8080:8080 \
+            -e JAVA_OPTS="-Djenkins.install.runSetupAdmin=false" \
+            -v "$PWD/bundle/plugins:/var/jenkins_home/plugins" \
+            "jenkins/jenkins:${CORE}-alpine-jdk21"
+
+      - name: Wait for Jenkins readiness
+        run: |
+          for i in $(seq 1 60); do
+            if curl -sf http://localhost:8080/login >/dev/null; then
+              echo "Jenkins is up"
+              exit 0
+            fi
+            if [ "$(docker inspect -f '{{.State.Running}}' jenkins-smoke)" != "true" ]; then
+              echo "::error::Jenkins container exited during startup"
+              docker logs jenkins-smoke
+              exit 1
+            fi
+            sleep 5
+          done
+          echo "::error::Jenkins did not become ready in 300s"
+          docker logs jenkins-smoke
+          exit 1
+
+      - name: Scan logs for plugin failures
+        run: |
+          if docker logs jenkins-smoke 2>&1 | grep -E "MissingDependencyException|dependencies missing|dependency missing|Skipping plugin .* was not loaded"; then
+            echo "::error::Plugin dependency failures detected in Jenkins startup log"
+            docker logs jenkins-smoke
+            exit 1
+          fi
+          echo "No plugin failures in the startup log"
+
+      - name: Cleanup
+        if: always()
+        run: docker rm -f jenkins-smoke || true
+
+  release:
+    runs-on: ubuntu-latest
+    needs: smoke-test
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: plugin-bundle
+
+      - name: Compute release tag
+        id: tag
+        run: |
+          CORE="${{ inputs.jenkinsVersion || '2.506' }}"
+          BASE="core-${CORE}-$(date -u +%Y%m%d)"
+          if git ls-remote --exit-code --tags origin "refs/tags/${BASE}" >/dev/null 2>&1; then
+            TAG="${BASE}-$(date -u +%H%M)"
+          else
+            TAG="${BASE}"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "core=$CORE" >> "$GITHUB_OUTPUT"
+
+      - name: Count plugins in bundle
+        id: count
+        run: |
+          unzip jenkins-*-alpine-jdk21-amd64-plugins.zip -d bundle
+          COUNT=$(find bundle/plugins -name '*.jpi' | wc -l)
+          echo "count=$COUNT" >> "$GITHUB_OUTPUT"
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ steps.tag.outputs.tag }}" jenkins-*-alpine-jdk21-amd64-plugins.zip \
+            --title "Jenkins ${{ steps.tag.outputs.core }} plugin bundle" \
+            --notes "Plugin bundle for \`jenkins/jenkins:${{ steps.tag.outputs.core }}-alpine-jdk21\` (amd64), boot-verified in CI.
+
+          - Built from commit: ${{ github.sha }}
+          - Plugins in bundle: ${{ steps.count.outputs.count }} (see \`plugins-manifest.json\` inside the zip)
+
+          Install: unzip and copy \`plugins/*.jpi\` into \`/var/jenkins_home/plugins\`, then restart Jenkins. See [INSTALL.md](https://github.com/${{ github.repository }}/blob/main/INSTALL.md)."

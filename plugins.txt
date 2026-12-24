@@ -1,0 +1,43 @@
+# plugins.txt - which Jenkins plugins to publish in the release bundle.
+#
+# Format: one plugin per line.
+#   name              -> newest version compatible with the target Jenkins core
+#                        (default 2.506; CI input -JenkinsVersion / script parameter)
+#   name:version      -> exactly this version (build fails if it needs a newer core)
+#
+# Blank lines and lines starting with '#' are ignored.
+# Trailing comments after whitespace are allowed:  git  # SCM integration
+#
+# Do NOT list plugins bundled in jenkins.war - a downloaded compatible version
+# simply overrides the bundled one (harmless, but unnecessary). Transitive
+# dependencies are resolved and downloaded automatically - only list what you
+# actually request. Optional dependencies are skipped; add one explicitly if
+# a feature needs it.
+#
+# Plugin short names: https://plugins.jenkins.io (use the "Artifact ID"), lowercase.
+#
+# Pushing a change to this file triggers the release pipeline
+# (.github/workflows/release.yml): build -> smoke-test -> GitHub release.
+
+# --- Pipeline (workflow) -------------------------------------------------
+workflow-aggregator          # "Pipeline" - the metapackage for workflow jobs
+
+# --- SCM ------------------------------------------------------------------
+git                          # Git SCM support (pulls git-client, scm-api, ...)
+
+# --- Credentials & security ----------------------------------------------
+credentials-binding          # bind secrets (user/password, SSH key, text) to builds
+role-strategy                # role-based authorization strategy
+
+# --- Authentication (pick ONE for your environment) -----------------------
+ldap                         # LDAP authentication
+# active-directory           # Active Directory authentication (alternative to ldap)
+
+# --- Notifications --------------------------------------------------------
+mailer                       # base e-mail notification support
+
+# --- Build quality of life ------------------------------------------------
+timestamper                  # timestamps in build console output
+ws-cleanup                   # workspace cleanup (post-build wipe)
+ansicolor                    # ANSI color in console output
+dashboard-view               # dashboard view plugin
