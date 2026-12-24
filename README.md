@@ -49,6 +49,102 @@ Java, no Docker, no modules. Parameters: `-PluginsFile`, `-OutputDirectory`,
 `-Proxy`, `-SelfTest` (offline assertions). First run parses a ~25 MB dataset
 (about a minute on 5.1; PowerShell 7 is faster).
 
+## What's in the bundle
+
+Release `core-2.506-20261224`: **69 plugins** for `jenkins/jenkins:2.506-alpine-jdk21` (amd64) — 10 requested, 59 resolved transitive dependencies, every artifact SHA-256-verified and boot-tested against the image.
+
+Requested plugins:
+
+- `ansicolor`
+- `credentials-binding`
+- `dashboard-view`
+- `git`
+- `ldap`
+- `mailer`
+- `role-strategy`
+- `timestamper`
+- `workflow-aggregator`
+- `ws-cleanup`
+
+The authoritative list — exact versions, source URLs, and SHA-256 digests — is `plugins-manifest.json` inside each release asset. This section describes release `core-2.506-20261224`; it is updated manually when a new bundle is published.
+
+<details>
+<summary>All 69 plugins (name / version / how it got in)</summary>
+
+| plugin | version | source |
+|---|---|---|
+| ansicolor | `562.v03df559b_e475` | requested |
+| antisamy-markup-formatter | `173.v680e3a_b_69ff3` | dependency |
+| apache-httpcomponents-client-4-api | `4.5.14-150.v7a_b_9d17134a_5` | dependency |
+| asm-api | `9.9-185.va_6c6b_3348b_c3` | dependency |
+| bootstrap5-api | `5.3.3-2` | dependency |
+| bouncycastle-api | `2.30.1.82-277.v70ca_0b_877184` | dependency |
+| branch-api | `2.1178.v969d9eb_c728e` | dependency |
+| caffeine-api | `3.2.0-166.v72a_6d74b_870f` | dependency |
+| checks-api | `370.vb_61a_c57328f3` | dependency |
+| cloudbees-folder | `6.942.vb_43318a_156b_2` | dependency |
+| commons-lang3-api | `3.20.0-109.ve43756e2d2b_4` | dependency |
+| commons-text-api | `1.15.0-210.v7480a_da_70b_9e` | dependency |
+| credentials | `1480.v2246fd131e83` | dependency |
+| credentials-binding | `728.v902a_273b_8947` | requested |
+| dashboard-view | `2.558.v96b_901978e47` | requested |
+| display-url-api | `2.217.va_6b_de84cc74b_` | dependency |
+| durable-task | `577.v2a_8a_4b_7c0247` | dependency |
+| echarts-api | `5.6.0-4` | dependency |
+| font-awesome-api | `6.7.2-1` | dependency |
+| git | `5.11.1` | requested |
+| git-client | `6.5.0` | dependency |
+| gson-api | `2.13.2-173.va_a_092315913c` | dependency |
+| instance-identity | `203.v15e81a_1b_7a_38` | dependency |
+| ionicons-api | `94.vcc3065403257` | dependency |
+| jackson2-api | `2.18.3-402.v74c4eb_f122b_2` | dependency |
+| jakarta-activation-api | `2.1.3-1` | dependency |
+| jakarta-mail-api | `2.1.3-2` | dependency |
+| javax-activation-api | `1.2.0-7` | dependency |
+| jaxb | `2.3.9-1` | dependency |
+| joda-time-api | `2.12.7-29.v5a_b_e3a_82269a_` | dependency |
+| jquery3-api | `3.7.1-3` | dependency |
+| json-api | `20250107-125.v28b_a_ffa_eb_f01` | dependency |
+| junit | `1335.v6b_a_a_e18534e1` | dependency |
+| ldap | `825.v2fca_37dd5b_cb_` | requested |
+| mailer | `534.v1b_36f5864073` | requested |
+| matrix-project | `849.v0cd64ed7e531` | dependency |
+| mina-sshd-api-common | `2.16.0-167.va_269f38cc024` | dependency |
+| mina-sshd-api-core | `2.16.0-167.va_269f38cc024` | dependency |
+| pipeline-build-step | `540.vb_e8849e1a_b_d8` | dependency |
+| pipeline-groovy-lib | `744.v5b_556ee7c253` | dependency |
+| pipeline-input-step | `495.ve9c153f6067b_` | dependency |
+| pipeline-milestone-step | `119.vdfdc43fc3b_9a_` | dependency |
+| pipeline-model-api | `2.2218.v56d0cda_37c72` | dependency |
+| pipeline-model-definition | `2.2218.v56d0cda_37c72` | dependency |
+| pipeline-model-extensions | `2.2218.v56d0cda_37c72` | dependency |
+| pipeline-stage-step | `312.v8cd10304c27a_` | dependency |
+| pipeline-stage-tags-metadata | `2.2218.v56d0cda_37c72` | dependency |
+| plain-credentials | `199.v9f8e1f741799` | dependency |
+| plugin-util-api | `6.1.0` | dependency |
+| resource-disposer | `0.25` | dependency |
+| role-strategy | `867.vd09254229f9b_` | requested |
+| scm-api | `724.v7d839074eb_5c` | dependency |
+| script-security | `1385.v7d2d9ec4d909` | dependency |
+| snakeyaml-api | `2.3-123.v13484c65210a_` | dependency |
+| ssh-credentials | `361.vb_f6760818e8c` | dependency |
+| structs | `362.va_b_695ef4fdf9` | dependency |
+| timestamper | `1.30` | requested |
+| variant | `60.v7290fc0eb_b_cd` | dependency |
+| workflow-aggregator | `608.v67378e9d3db_1` | requested |
+| workflow-api | `1373.v7b_813f10efa_b_` | dependency |
+| workflow-basic-steps | `1058.vcb_fc1e3a_21a_9` | dependency |
+| workflow-cps | `4002.v80ca_d0f47d7f` | dependency |
+| workflow-durable-task-step | `1398.vf6c9e89e5988` | dependency |
+| workflow-job | `1472.ve4d5eca_143c4` | dependency |
+| workflow-multibranch | `795.ve0cb_1f45ca_9a_` | dependency |
+| workflow-scm-step | `466.va_d69e602552b_` | dependency |
+| workflow-step-api | `710.v3e456cc85233` | dependency |
+| workflow-support | `963.va_600813d04a_a_` | dependency |
+| ws-cleanup | `0.49` | requested |
+
+</details>
+
 ## Notes
 
 - Plugins are hosted by `updates.jenkins.io` (Jenkins infrastructure
