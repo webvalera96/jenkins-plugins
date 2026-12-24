@@ -25,6 +25,10 @@ workflow-aggregator          # "Pipeline" - the metapackage for workflow jobs
 # --- SCM ------------------------------------------------------------------
 git                          # Git SCM support (pulls git-client, scm-api, ...)
 
+# --- Cloud / agents -------------------------------------------------------
+kubernetes                   # Kubernetes cloud - run build agents as pods
+                             # (pulls kubernetes-client-api, docker-workflow, ...)
+
 # --- Credentials & security ----------------------------------------------
 credentials-binding          # bind secrets (user/password, SSH key, text) to builds
 role-strategy                # role-based authorization strategy
