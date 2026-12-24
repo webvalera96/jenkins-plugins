@@ -51,26 +51,34 @@ Java, no Docker, no modules. Parameters: `-PluginsFile`, `-OutputDirectory`,
 
 ## What's in the bundle
 
-Release `core-2.506-20261224-1630`: **75 plugins** for `jenkins/jenkins:2.506-alpine-jdk21` (amd64) — 11 requested, 64 resolved transitive dependencies, every artifact SHA-256-verified and boot-tested against the image.
+Release `core-2.506-20261224-1646`: **80 plugins** for `jenkins/jenkins:2.506-alpine-jdk21` (amd64) — 19 requested, 61 resolved transitive dependencies, every artifact SHA-256-verified and boot-tested against the image.
 
 Requested plugins:
 
 - `ansicolor`
+- `authentication-tokens`
+- `bootstrap5-api`
+- `branch-api`
+- `cloudbees-folder`
+- `credentials`
 - `credentials-binding`
+- `dark-theme`
 - `dashboard-view`
 - `git`
+- `hashicorp-vault-plugin`
 - `kubernetes`
 - `ldap`
 - `mailer`
+- `oic-auth`
 - `role-strategy`
 - `timestamper`
 - `workflow-aggregator`
 - `ws-cleanup`
 
-The authoritative list — exact versions, source URLs, and SHA-256 digests — is `plugins-manifest.json` inside each release asset. This section describes release `core-2.506-20261224-1630`; it is updated manually when a new bundle is published.
+The authoritative list — exact versions, source URLs, and SHA-256 digests — is `plugins-manifest.json` inside each release asset. This section describes release `core-2.506-20261224-1646`; it is updated manually when a new bundle is published.
 
 <details>
-<summary>All 75 plugins (name / version / how it got in)</summary>
+<summary>All 80 plugins (name / version / how it got in)</summary>
 
 | plugin | version | source |
 |---|---|---|
@@ -78,17 +86,18 @@ The authoritative list — exact versions, source URLs, and SHA-256 digests — 
 | antisamy-markup-formatter | `173.v680e3a_b_69ff3` | dependency |
 | apache-httpcomponents-client-4-api | `4.5.14-150.v7a_b_9d17134a_5` | dependency |
 | asm-api | `9.9-185.va_6c6b_3348b_c3` | dependency |
-| authentication-tokens | `1.131.v7199556c3004` | dependency |
-| bootstrap5-api | `5.3.3-2` | dependency |
+| authentication-tokens | `1.144.v5ff4a_5ec5c33` | requested |
+| bootstrap5-api | `5.3.8-876.vb_c62a_27d9a_77` | requested |
 | bouncycastle-api | `2.30.1.80-261.v00c0e2618ec3` | dependency |
-| branch-api | `2.1178.v969d9eb_c728e` | dependency |
-| caffeine-api | `3.2.0-166.v72a_6d74b_870f` | dependency |
+| branch-api | `2.1303.v9f3b_95dc329d` | requested |
+| caffeine-api | `3.2.3-194.v31a_b_f7a_b_5a_81` | dependency |
 | checks-api | `370.vb_61a_c57328f3` | dependency |
-| cloudbees-folder | `6.1026.ve06dfa_cf31c3` | dependency |
+| cloudbees-folder | `6.1053.vd62fb_b_f7367b_` | requested |
 | commons-lang3-api | `3.20.0-109.ve43756e2d2b_4` | dependency |
 | commons-text-api | `1.15.0-210.v7480a_da_70b_9e` | dependency |
-| credentials | `1480.v2246fd131e83` | dependency |
+| credentials | `1487.va_d001ede2c31` | requested |
 | credentials-binding | `728.v902a_273b_8947` | requested |
+| dark-theme | `524.vd675b_22b_30cb_` | requested |
 | dashboard-view | `2.558.v96b_901978e47` | requested |
 | display-url-api | `2.217.va_6b_de84cc74b_` | dependency |
 | durable-task | `587.v84b_877235b_45` | dependency |
@@ -97,6 +106,7 @@ The authoritative list — exact versions, source URLs, and SHA-256 digests — 
 | git | `5.11.1` | requested |
 | git-client | `6.5.0` | dependency |
 | gson-api | `2.13.2-173.va_a_092315913c` | dependency |
+| hashicorp-vault-plugin | `384.vda_86ec66c537` | requested |
 | instance-identity | `203.v15e81a_1b_7a_38` | dependency |
 | ionicons-api | `94.vcc3065403257` | dependency |
 | jackson2-api | `2.19.0-404.vb_b_0fd2fea_e10` | dependency |
@@ -107,6 +117,7 @@ The authoritative list — exact versions, source URLs, and SHA-256 digests — 
 | joda-time-api | `2.12.7-29.v5a_b_e3a_82269a_` | dependency |
 | jquery3-api | `3.7.1-3` | dependency |
 | json-api | `20250107-125.v28b_a_ffa_eb_f01` | dependency |
+| json-path-api | `2.9.0-148.v22a_7ffe323ce` | dependency |
 | junit | `1335.v6b_a_a_e18534e1` | dependency |
 | kubernetes | `4437.v3a_18554d3f32` | requested |
 | kubernetes-client-api | `7.3.1-256.v788a_0b_787114` | dependency |
@@ -117,6 +128,7 @@ The authoritative list — exact versions, source URLs, and SHA-256 digests — 
 | metrics | `4.2.32-476.v5042e1c1edd7` | dependency |
 | mina-sshd-api-common | `2.16.0-167.va_269f38cc024` | dependency |
 | mina-sshd-api-core | `2.16.0-167.va_269f38cc024` | dependency |
+| oic-auth | `4.609.v9de140f63d01` | requested |
 | okhttp-api | `4.11.0-189.v976fa_d3379d6` | dependency |
 | pipeline-build-step | `540.vb_e8849e1a_b_d8` | dependency |
 | pipeline-groovy-lib | `744.v5b_556ee7c253` | dependency |
@@ -136,6 +148,7 @@ The authoritative list — exact versions, source URLs, and SHA-256 digests — 
 | snakeyaml-api | `2.3-123.v13484c65210a_` | dependency |
 | ssh-credentials | `361.vb_f6760818e8c` | dependency |
 | structs | `362.va_b_695ef4fdf9` | dependency |
+| theme-manager | `262.vc57ee4a_eda_5d` | dependency |
 | timestamper | `1.30` | requested |
 | variant | `70.va_d9f17f859e0` | dependency |
 | workflow-aggregator | `608.v67378e9d3db_1` | requested |
