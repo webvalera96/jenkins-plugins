@@ -29,13 +29,25 @@ git                          # Git SCM support (pulls git-client, scm-api, ...)
 kubernetes                   # Kubernetes cloud - run build agents as pods
                              # (pulls kubernetes-client-api, docker-workflow, ...)
 
-# --- Credentials & security ----------------------------------------------
+# --- Credentials & secrets ------------------------------------------------
 credentials-binding          # bind secrets (user/password, SSH key, text) to builds
+credentials                  # credentials API (war-bundled; pinned explicitly)
+authentication-tokens        # API authentication tokens for users
+hashicorp-vault-plugin       # HashiCorp Vault secret source
 role-strategy                # role-based authorization strategy
 
 # --- Authentication (pick ONE for your environment) -----------------------
 ldap                         # LDAP authentication
-# active-directory           # Active Directory authentication (alternative to ldap)
+oic-auth                     # OpenID Connect authentication (Keycloak, Entra ID, ...)
+# active-directory           # Active Directory authentication (alternative)
+
+# --- Folders & branching --------------------------------------------------
+cloudbees-folder             # Folders - item hierarchy
+branch-api                   # branch/PR model API (multibranch support)
+
+# --- UI / theme -----------------------------------------------------------
+dark-theme                   # dark theme (pulls theme-manager)
+bootstrap5-api               # Bootstrap 5 UI framework API
 
 # --- Notifications --------------------------------------------------------
 mailer                       # base e-mail notification support
