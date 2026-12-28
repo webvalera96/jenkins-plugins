@@ -179,9 +179,16 @@ jobs:
       - name: Diagnose on failure
         if: failure()
         run: |
-          docker logs jenkins-smoke 2>&1 | grep -iE "severe|error|exception|fully up|initializ|plugins|wizard|skipping|requires" | tail -25 || true
-          echo "--- last 20 raw lines ---"
-          docker logs jenkins-smoke | tail -20
+          # GitHub caps step annotations at 10 - keep the most decisive facts.
+          PW=$(docker exec jenkins-smoke cat /var/jenkins_home/secrets/initialAdminPassword 2>/dev/null)
+          echo "::error::pw file: $(docker exec jenkins-smoke sh -c 'ls -la /var/jenkins_home/secrets/initialAdminPassword 2>&1' | head -1)"
+          echo "::error::jpi files seen by Jenkins (container): $(docker exec jenkins-smoke sh -c 'ls /var/jenkins_home/plugins/*.jpi 2>/dev/null | wc -l')"
+          echo "::error::jpi files in runner bundle dir: $(ls bundle/plugins/*.jpi 2>/dev/null | wc -l)"
+          INSIDE=$(docker exec jenkins-smoke sh -c "curl -sg -u admin:$PW 'http://127.0.0.1:8080/pluginManager/api/json?tree=plugins[shortName]' 2>/dev/null" | python3 -c "import json,sys; d=json.load(sys.stdin); print(len(d.get('plugins',[])), 'plugins')" 2>/dev/null || echo unparseable)
+          echo "::error::API inside container: $INSIDE"
+          OUTSIDE=$(curl -sg -u "admin:$PW" 'http://localhost:8080/pluginManager/api/json?tree=plugins[shortName]' 2>/dev/null | python3 -c "import json,sys; d=json.load(sys.stdin); print(len(d.get('plugins',[])), 'plugins')" 2>/dev/null || echo unparseable)
+          echo "::error::API from runner: $OUTSIDE"
+          docker logs jenkins-smoke 2>&1 | grep -iE "severe|error|exception|fully up|initializ|wizard|skipping|requires|listed plugin" | tail -5 | while IFS= read -r l; do echo "::error::log: ${l:0:300}"; done
 
       - name: Scan logs for plugin failure signatures
         run: |
