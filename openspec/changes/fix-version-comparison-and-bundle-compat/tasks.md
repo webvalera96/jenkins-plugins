@@ -19,5 +19,5 @@
 
 ## 4. Release the corrected bundle
 
-- [ ] 4.1 Commit and push to `main`; verify the pipeline runs on the widened trigger, self-test passes, smoke test passes (API diff green), and a new release is published with the corrected 80-plugin manifest
-- [ ] 4.2 Update README's "What's in the bundle" section to the new release tag and corrected versions; verify the table matches the new `plugins-manifest.json`
+- [x] 4.1 Commit and push to `main`; verify the pipeline runs on the widened trigger, self-test passes, smoke test passes (API diff green), and a new release is published with the corrected 80-plugin manifest (run #10: build/smoke-test/release all green; release `core-2.506-20261228` published with the boot-verified bundle; asset downloadable without authentication)
+- [x] 4.2 Update README's "What's in the bundle" section to the new release tag and corrected versions; verify the table matches the new `plugins-manifest.json` (table verified 80/80 against the manifest extracted from the published release asset)

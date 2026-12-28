@@ -57,7 +57,7 @@ Java, no Docker, no modules. Parameters: `-PluginsFile`, `-OutputDirectory`,
 
 ## What's in the bundle
 
-Release `core-2.506-20261224-1646`: **80 plugins** for `jenkins/jenkins:2.506-alpine-jdk21` (amd64) — 19 requested, 61 resolved transitive dependencies, every artifact SHA-256-verified and boot-tested against the image.
+Release `core-2.506-20261228`: **80 plugins** for `jenkins/jenkins:2.506-alpine-jdk21` (amd64) — 19 requested, 61 resolved transitive dependencies, every artifact SHA-256-verified and boot-tested against the image.
 
 Requested plugins:
 
@@ -81,7 +81,7 @@ Requested plugins:
 - `workflow-aggregator`
 - `ws-cleanup`
 
-The authoritative list — exact versions, source URLs, and SHA-256 digests — is `plugins-manifest.json` inside each release asset. This section describes release `core-2.506-20261224-1646`; it is updated manually when a new bundle is published.
+The authoritative list — exact versions, source URLs, and SHA-256 digests — is `plugins-manifest.json` inside each release asset. This section describes release `core-2.506-20261228`; it is updated manually when a new bundle is published.
 
 ### All plugins (80)
 
@@ -89,11 +89,11 @@ The authoritative list — exact versions, source URLs, and SHA-256 digests — 
 |---|---|---|---|
 | [AnsiColor](https://plugins.jenkins.io/ansicolor) (`ansicolor`) | Julien Oster, Basil Crow, Daniel Doubrovkine | `562.v03df559b_e475` | [plugins.jenkins.io/ansicolor](https://plugins.jenkins.io/ansicolor) |
 | [OWASP Markup Formatter](https://plugins.jenkins.io/antisamy-markup-formatter) (`antisamy-markup-formatter`) | Steven Christou, Baptiste Mathus, Evaristo Gutierrez | `173.v680e3a_b_69ff3` | [plugins.jenkins.io/antisamy-markup-formatter](https://plugins.jenkins.io/antisamy-markup-formatter) |
-| [Apache HttpComponents Client 4.x API](https://plugins.jenkins.io/apache-httpcomponents-client-4-api) (`apache-httpcomponents-client-4-api`) | Oleg Nenashev, Devin Nusbaum, Carroll Chiou | `4.5.14-150.v7a_b_9d17134a_5` | [plugins.jenkins.io/apache-httpcomponents-client-4-api](https://plugins.jenkins.io/apache-httpcomponents-client-4-api) |
+| [Apache HttpComponents Client 4.x API](https://plugins.jenkins.io/apache-httpcomponents-client-4-api) (`apache-httpcomponents-client-4-api`) | Oleg Nenashev, Devin Nusbaum, Carroll Chiou | `4.5.14-269.vfa_2321039a_83` | [plugins.jenkins.io/apache-httpcomponents-client-4-api](https://plugins.jenkins.io/apache-httpcomponents-client-4-api) |
 | [ASM API](https://plugins.jenkins.io/asm-api) (`asm-api`) | Valentin Delaye | `9.9-185.va_6c6b_3348b_c3` | [plugins.jenkins.io/asm-api](https://plugins.jenkins.io/asm-api) |
 | [Authentication Tokens API](https://plugins.jenkins.io/authentication-tokens) (`authentication-tokens`) | Adrien Lecharpentier, Baptiste Mathus, Evaristo Gutierrez | `1.144.v5ff4a_5ec5c33` | [plugins.jenkins.io/authentication-tokens](https://plugins.jenkins.io/authentication-tokens) |
-| [Bootstrap 5 API](https://plugins.jenkins.io/bootstrap5-api) (`bootstrap5-api`) | Ulli Hafner | `5.3.8-876.vb_c62a_27d9a_77` | [plugins.jenkins.io/bootstrap5-api](https://plugins.jenkins.io/bootstrap5-api) |
-| [bouncycastle API](https://plugins.jenkins.io/bouncycastle-api) (`bouncycastle-api`) | Alvaro Lobato, Devin Nusbaum, James Nord | `2.30.1.80-261.v00c0e2618ec3` | [plugins.jenkins.io/bouncycastle-api](https://plugins.jenkins.io/bouncycastle-api) |
+| [Bootstrap 5 API](https://plugins.jenkins.io/bootstrap5-api) (`bootstrap5-api`) | Ulli Hafner | `5.3.8-890.v1c5cf4fa_178e` | [plugins.jenkins.io/bootstrap5-api](https://plugins.jenkins.io/bootstrap5-api) |
+| [bouncycastle API](https://plugins.jenkins.io/bouncycastle-api) (`bouncycastle-api`) | Alvaro Lobato, Devin Nusbaum, James Nord | `2.30.1.82-277.v70ca_0b_877184` | [plugins.jenkins.io/bouncycastle-api](https://plugins.jenkins.io/bouncycastle-api) |
 | [Branch API](https://plugins.jenkins.io/branch-api) (`branch-api`) | Jesse Glick, Manuel Recena Soto, Andrew Bayer | `2.1303.v9f3b_95dc329d` | [plugins.jenkins.io/branch-api](https://plugins.jenkins.io/branch-api) |
 | [Caffeine API](https://plugins.jenkins.io/caffeine-api) (`caffeine-api`) | James Nord, rsandell, Carroll Chiou | `3.2.3-194.v31a_b_f7a_b_5a_81` | [plugins.jenkins.io/caffeine-api](https://plugins.jenkins.io/caffeine-api) |
 | [Checks API](https://plugins.jenkins.io/checks-api) (`checks-api`) | Kezhi Xiong, Tim Jacomb, Ulli Hafner | `370.vb_61a_c57328f3` | [plugins.jenkins.io/checks-api](https://plugins.jenkins.io/checks-api) |
@@ -119,7 +119,7 @@ The authoritative list — exact versions, source URLs, and SHA-256 digests — 
 | [Jakarta Mail API](https://plugins.jenkins.io/jakarta-mail-api) (`jakarta-mail-api`) | Basil Crow, Mark Waite | `2.1.3-2` | [plugins.jenkins.io/jakarta-mail-api](https://plugins.jenkins.io/jakarta-mail-api) |
 | [JavaBeans Activation Framework (JAF) API](https://plugins.jenkins.io/javax-activation-api) (`javax-activation-api`) | Basil Crow, Mark Waite | `1.2.0-7` | [plugins.jenkins.io/javax-activation-api](https://plugins.jenkins.io/javax-activation-api) |
 | [JAXB](https://plugins.jenkins.io/jaxb) (`jaxb`) | Kohsuke Kawaguchi, Oleg Nenashev, Baptiste Mathus | `2.3.9-1` | [plugins.jenkins.io/jaxb](https://plugins.jenkins.io/jaxb) |
-| [Joda Time API](https://plugins.jenkins.io/joda-time-api) (`joda-time-api`) | Valentin Delaye | `2.12.7-29.v5a_b_e3a_82269a_` | [plugins.jenkins.io/joda-time-api](https://plugins.jenkins.io/joda-time-api) |
+| [Joda Time API](https://plugins.jenkins.io/joda-time-api) (`joda-time-api`) | Valentin Delaye | `2.13.1-115.va_6b_5f8efb_1d8` | [plugins.jenkins.io/joda-time-api](https://plugins.jenkins.io/joda-time-api) |
 | [JQuery3 API](https://plugins.jenkins.io/jquery3-api) (`jquery3-api`) | Ulli Hafner | `3.7.1-3` | [plugins.jenkins.io/jquery3-api](https://plugins.jenkins.io/jquery3-api) |
 | [JSON API](https://plugins.jenkins.io/json-api) (`json-api`) | Valentin Delaye | `20250107-125.v28b_a_ffa_eb_f01` | [plugins.jenkins.io/json-api](https://plugins.jenkins.io/json-api) |
 | [JSON Path API](https://plugins.jenkins.io/json-path-api) (`json-path-api`) | Valentin Delaye | `2.9.0-148.v22a_7ffe323ce` | [plugins.jenkins.io/json-path-api](https://plugins.jenkins.io/json-path-api) |
@@ -129,7 +129,7 @@ The authoritative list — exact versions, source URLs, and SHA-256 digests — 
 | [Kubernetes Credentials](https://plugins.jenkins.io/kubernetes-credentials) (`kubernetes-credentials`) | Max Laverse, Carlos Sanchez, Marc Salles Navarro | `203.v85b_9836a_f44b_` | [plugins.jenkins.io/kubernetes-credentials](https://plugins.jenkins.io/kubernetes-credentials) |
 | [LDAP](https://plugins.jenkins.io/ldap) (`ldap`) | Andres Rodriguez, Kohsuke Kawaguchi, rsandell | `825.v2fca_37dd5b_cb_` | [plugins.jenkins.io/ldap](https://plugins.jenkins.io/ldap) |
 | [Mailer](https://plugins.jenkins.io/mailer) (`mailer`) | Andres Rodriguez, Jesse Glick, Kohsuke Kawaguchi | `534.v1b_36f5864073` | [plugins.jenkins.io/mailer](https://plugins.jenkins.io/mailer) |
-| [Matrix Project](https://plugins.jenkins.io/matrix-project) (`matrix-project`) | Antonio Muñiz, Oleg Nenashev, Baptiste Mathus | `849.v0cd64ed7e531` | [plugins.jenkins.io/matrix-project](https://plugins.jenkins.io/matrix-project) |
+| [Matrix Project](https://plugins.jenkins.io/matrix-project) (`matrix-project`) | Antonio Muñiz, Oleg Nenashev, Baptiste Mathus | `870.v9db_fcfc2f45b_` | [plugins.jenkins.io/matrix-project](https://plugins.jenkins.io/matrix-project) |
 | [Metrics](https://plugins.jenkins.io/metrics) (`metrics`) | Kohsuke Kawaguchi, Stephen Badger, Adrien Lecharpentier | `4.2.32-476.v5042e1c1edd7` | [plugins.jenkins.io/metrics](https://plugins.jenkins.io/metrics) |
 | [Mina SSHD API :: Common](https://plugins.jenkins.io/mina-sshd-api-common) (`mina-sshd-api-common`) | Jesse Glick, Allan BURDAJEWICZ, Adrien Lecharpentier | `2.16.0-167.va_269f38cc024` | [plugins.jenkins.io/mina-sshd-api-common](https://plugins.jenkins.io/mina-sshd-api-common) |
 | [Mina SSHD API :: Core](https://plugins.jenkins.io/mina-sshd-api-core) (`mina-sshd-api-core`) | Jesse Glick, Allan BURDAJEWICZ, Adrien Lecharpentier | `2.16.0-167.va_269f38cc024` | [plugins.jenkins.io/mina-sshd-api-core](https://plugins.jenkins.io/mina-sshd-api-core) |
@@ -139,9 +139,9 @@ The authoritative list — exact versions, source URLs, and SHA-256 digests — 
 | [Pipeline: Groovy Libraries](https://plugins.jenkins.io/pipeline-groovy-lib) (`pipeline-groovy-lib`) | Jesse Glick, Devin Nusbaum, rsandell | `744.v5b_556ee7c253` | [plugins.jenkins.io/pipeline-groovy-lib](https://plugins.jenkins.io/pipeline-groovy-lib) |
 | [Pipeline: Input Step](https://plugins.jenkins.io/pipeline-input-step) (`pipeline-input-step`) | Jesse Glick, Andrew Bayer, Devin Nusbaum | `495.ve9c153f6067b_` | [plugins.jenkins.io/pipeline-input-step](https://plugins.jenkins.io/pipeline-input-step) |
 | [Pipeline: Milestone Step](https://plugins.jenkins.io/pipeline-milestone-step) (`pipeline-milestone-step`) | Antonio Muñiz, Baptiste Mathus, Jesse Glick | `119.vdfdc43fc3b_9a_` | [plugins.jenkins.io/pipeline-milestone-step](https://plugins.jenkins.io/pipeline-milestone-step) |
-| [Pipeline: Model API](https://plugins.jenkins.io/pipeline-model-api) (`pipeline-model-api`) | Andrew Bayer, Oleg Nenashev, rsandell | `2.2218.v56d0cda_37c72` | [plugins.jenkins.io/pipeline-model-api](https://plugins.jenkins.io/pipeline-model-api) |
+| [Pipeline: Model API](https://plugins.jenkins.io/pipeline-model-api) (`pipeline-model-api`) | Andrew Bayer, Oleg Nenashev, rsandell | `2.2255.v56a_15e805f12` | [plugins.jenkins.io/pipeline-model-api](https://plugins.jenkins.io/pipeline-model-api) |
 | [Pipeline: Declarative](https://plugins.jenkins.io/pipeline-model-definition) (`pipeline-model-definition`) | Andrew Bayer, Oleg Nenashev, rsandell | `2.2218.v56d0cda_37c72` | [plugins.jenkins.io/pipeline-model-definition](https://plugins.jenkins.io/pipeline-model-definition) |
-| [Pipeline: Declarative Extension Points API](https://plugins.jenkins.io/pipeline-model-extensions) (`pipeline-model-extensions`) | Andrew Bayer, Oleg Nenashev, rsandell | `2.2218.v56d0cda_37c72` | [plugins.jenkins.io/pipeline-model-extensions](https://plugins.jenkins.io/pipeline-model-extensions) |
+| [Pipeline: Declarative Extension Points API](https://plugins.jenkins.io/pipeline-model-extensions) (`pipeline-model-extensions`) | Andrew Bayer, Oleg Nenashev, rsandell | `2.2255.v56a_15e805f12` | [plugins.jenkins.io/pipeline-model-extensions](https://plugins.jenkins.io/pipeline-model-extensions) |
 | [Pipeline: Stage Step](https://plugins.jenkins.io/pipeline-stage-step) (`pipeline-stage-step`) | Jesse Glick, Andrew Bayer, Devin Nusbaum | `312.v8cd10304c27a_` | [plugins.jenkins.io/pipeline-stage-step](https://plugins.jenkins.io/pipeline-stage-step) |
 | [Pipeline: Stage Tags Metadata](https://plugins.jenkins.io/pipeline-stage-tags-metadata) (`pipeline-stage-tags-metadata`) | Andrew Bayer, Oleg Nenashev, rsandell | `2.2218.v56d0cda_37c72` | [plugins.jenkins.io/pipeline-stage-tags-metadata](https://plugins.jenkins.io/pipeline-stage-tags-metadata) |
 | [Plain Credentials](https://plugins.jenkins.io/plain-credentials) (`plain-credentials`) | Jesse Glick, Daniel Beck, Kevin Guerroudj | `199.v9f8e1f741799` | [plugins.jenkins.io/plain-credentials](https://plugins.jenkins.io/plain-credentials) |
@@ -157,11 +157,11 @@ The authoritative list — exact versions, source URLs, and SHA-256 digests — 
 | [Timestamper](https://plugins.jenkins.io/timestamper) (`timestamper`) | Basil Crow, Mark Waite | `1.30` | [plugins.jenkins.io/timestamper](https://plugins.jenkins.io/timestamper) |
 | [Variant](https://plugins.jenkins.io/variant) (`variant`) | Kohsuke Kawaguchi, Andres Rodriguez, Baptiste Mathus | `70.va_d9f17f859e0` | [plugins.jenkins.io/variant](https://plugins.jenkins.io/variant) |
 | [Pipeline](https://plugins.jenkins.io/workflow-aggregator) (`workflow-aggregator`) | Jesse Glick, Kohsuke Kawaguchi, Andrew Bayer | `608.v67378e9d3db_1` | [plugins.jenkins.io/workflow-aggregator](https://plugins.jenkins.io/workflow-aggregator) |
-| [Pipeline: API](https://plugins.jenkins.io/workflow-api) (`workflow-api`) | Jesse Glick, Kohsuke Kawaguchi, Andrew Bayer | `1373.v7b_813f10efa_b_` | [plugins.jenkins.io/workflow-api](https://plugins.jenkins.io/workflow-api) |
+| [Pipeline: API](https://plugins.jenkins.io/workflow-api) (`workflow-api`) | Jesse Glick, Kohsuke Kawaguchi, Andrew Bayer | `1384.vdc05a_48f535f` | [plugins.jenkins.io/workflow-api](https://plugins.jenkins.io/workflow-api) |
 | [Pipeline: Basic Steps](https://plugins.jenkins.io/workflow-basic-steps) (`workflow-basic-steps`) | Jesse Glick, Kohsuke Kawaguchi, Andrew Bayer | `1058.vcb_fc1e3a_21a_9` | [plugins.jenkins.io/workflow-basic-steps](https://plugins.jenkins.io/workflow-basic-steps) |
-| [Pipeline: Groovy](https://plugins.jenkins.io/workflow-cps) (`workflow-cps`) | Jesse Glick, Kohsuke Kawaguchi, Andrew Bayer | `4002.v80ca_d0f47d7f` | [plugins.jenkins.io/workflow-cps](https://plugins.jenkins.io/workflow-cps) |
+| [Pipeline: Groovy](https://plugins.jenkins.io/workflow-cps) (`workflow-cps`) | Jesse Glick, Kohsuke Kawaguchi, Andrew Bayer | `4150.ve20ca_b_a_a_2815` | [plugins.jenkins.io/workflow-cps](https://plugins.jenkins.io/workflow-cps) |
 | [Pipeline: Nodes and Processes](https://plugins.jenkins.io/workflow-durable-task-step) (`workflow-durable-task-step`) | Jesse Glick, Kohsuke Kawaguchi, Andrew Bayer | `1434.v1b_595c29ddd7` | [plugins.jenkins.io/workflow-durable-task-step](https://plugins.jenkins.io/workflow-durable-task-step) |
-| [Pipeline: Job](https://plugins.jenkins.io/workflow-job) (`workflow-job`) | Jesse Glick, Kohsuke Kawaguchi, Andrew Bayer | `1472.ve4d5eca_143c4` | [plugins.jenkins.io/workflow-job](https://plugins.jenkins.io/workflow-job) |
+| [Pipeline: Job](https://plugins.jenkins.io/workflow-job) (`workflow-job`) | Jesse Glick, Kohsuke Kawaguchi, Andrew Bayer | `1505.vea_4b_20a_4a_495` | [plugins.jenkins.io/workflow-job](https://plugins.jenkins.io/workflow-job) |
 | [Pipeline: Multibranch](https://plugins.jenkins.io/workflow-multibranch) (`workflow-multibranch`) | Jesse Glick, Manuel Recena Soto, Andrew Bayer | `795.ve0cb_1f45ca_9a_` | [plugins.jenkins.io/workflow-multibranch](https://plugins.jenkins.io/workflow-multibranch) |
 | [Pipeline: SCM Step](https://plugins.jenkins.io/workflow-scm-step) (`workflow-scm-step`) | Jesse Glick, Kohsuke Kawaguchi, Andrew Bayer | `466.va_d69e602552b_` | [plugins.jenkins.io/workflow-scm-step](https://plugins.jenkins.io/workflow-scm-step) |
 | [Pipeline: Step API](https://plugins.jenkins.io/workflow-step-api) (`workflow-step-api`) | Jesse Glick, Kohsuke Kawaguchi, Andrew Bayer | `710.v3e456cc85233` | [plugins.jenkins.io/workflow-step-api](https://plugins.jenkins.io/workflow-step-api) |
