@@ -65,6 +65,12 @@ jobs:
       - name: Boot Jenkins with the bundle
         run: |
           CORE="${{ inputs.jenkinsVersion || '2.506' }}"
+          # The image's jenkins user is uid 1000. A bind mount keeps the runner
+          # user's ownership (uid 1001), and Jenkins must WRITE into the
+          # plugins dir - it explodes plugins into <name> subdirs while
+          # inspecting them; otherwise every plugin fails with
+          # AccessDeniedException and Jenkins boots with zero plugins.
+          sudo chown -R 1000:1000 bundle/plugins
           docker run -d --name jenkins-smoke -p 8080:8080 \
             -e JAVA_OPTS="-Djenkins.install.runSetupAdmin=false" \
             -v "$PWD/bundle/plugins:/var/jenkins_home/plugins" \
