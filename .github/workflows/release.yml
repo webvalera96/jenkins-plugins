@@ -95,37 +95,82 @@ jobs:
           JENKINS_ADMIN_PW=$(docker exec jenkins-smoke cat /var/jenkins_home/secrets/initialAdminPassword)
           export JENKINS_ADMIN_PW
           python3 - <<'PY'
-          import base64, json, os, sys, urllib.request
+          import base64, glob, json, os, sys, time, urllib.request, urllib.error
 
           pw = os.environ["JENKINS_ADMIN_PW"]
           with open("bundle/plugins/plugins-manifest.json") as f:
               manifest = json.load(f)
           expected = {p["name"]: p["version"] for p in manifest["plugins"]}
 
+          # File-level check: the unpacked bundle must contain every artifact.
+          on_disk = {os.path.basename(p)[:-4] for p in glob.glob("bundle/plugins/*.jpi")}
+          file_missing = sorted(set(expected) - on_disk)
+          file_extra = sorted(on_disk - set(expected))
+
           url = ("http://localhost:8080/pluginManager/api/json"
                  "?tree=plugins[shortName,version,hasFailed]")
-          req = urllib.request.Request(url)
-          req.add_header("Authorization",
-                         "Basic " + base64.b64encode(f"admin:{pw}".encode()).decode())
-          with urllib.request.urlopen(req, timeout=30) as resp:
-              loaded = {p["shortName"]: p for p in json.load(resp)["plugins"]}
+          auth = "Basic " + base64.b64encode(f"admin:{pw}".encode()).decode()
 
-          missing = [n for n in sorted(expected) if n not in loaded]
-          mismatched = [f"{n}: manifest {expected[n]} vs loaded {loaded[n]['version']}"
-                        for n in sorted(expected)
-                        if n in loaded and loaded[n]["version"] != expected[n]]
-          failed = [n for n in sorted(expected)
-                    if n in loaded and loaded[n].get("hasFailed")]
-          if missing or mismatched or failed:
-              print("::error::Loaded plugin set does not match plugins-manifest.json")
-              for m in missing:
-                  print(f"  missing: {m}")
-              for m in mismatched:
-                  print(f"  version mismatch: {m}")
-              for m in failed:
-                  print(f"  failed to load: {m}")
-              sys.exit(1)
-          print(f"All {len(expected)} manifest plugins are loaded at the manifest version")
+          def fetch():
+              req = urllib.request.Request(url)
+              req.add_header("Authorization", auth)
+              with urllib.request.urlopen(req, timeout=30) as resp:
+                  return {p["shortName"]: p for p in json.load(resp)["plugins"]}
+
+          problems = None
+          http_failures = []
+          for attempt in range(1, 19):  # up to ~3 minutes
+              if file_missing or file_extra:
+                  break
+              try:
+                  loaded = fetch()
+              except urllib.error.HTTPError as e:
+                  http_failures.append(f"attempt {attempt}: HTTP {e.code}")
+                  print(f"attempt {attempt}: plugin-manager API returned HTTP {e.code}")
+                  time.sleep(10)
+                  continue
+              missing = [n for n in sorted(expected) if n not in loaded]
+              mismatched = [f"{n}: manifest {expected[n]} vs loaded {loaded[n]['version']}"
+                            for n in sorted(expected)
+                            if n in loaded and loaded[n]["version"] != expected[n]]
+              failed = [n for n in sorted(expected)
+                        if n in loaded and loaded[n].get("hasFailed")]
+              problems = {"missing": missing, "mismatched": mismatched,
+                          "failed": failed, "loaded_count": len(loaded)}
+              if not (missing or mismatched or failed):
+                  print(f"All {len(expected)} manifest plugins are loaded at the "
+                        f"manifest version (attempt {attempt})")
+                  sys.exit(0)
+              print(f"attempt {attempt}: missing={len(missing)} "
+                    f"mismatched={len(mismatched)} failed={len(failed)} "
+                    f"(loaded {len(loaded)})")
+              time.sleep(10)
+
+          print("::error::Loaded plugin set does not match plugins-manifest.json")
+          for m in file_missing:
+              print(f"::error::file missing from bundle: {m}.jpi")
+          for m in file_extra:
+              print(f"::error::extra file in bundle: {m}.jpi")
+          if problems is None:
+              print("::error::plugin-manager API never returned a usable list")
+              for h in http_failures[-3:]:
+                  print(f"::error::{h}")
+          else:
+              print(f"::error::Jenkins loaded {problems['loaded_count']} of "
+                    f"{len(expected)} expected plugins")
+              shown = 0
+              for kind in ("missing", "mismatched", "failed"):
+                  for item in problems[kind]:
+                      if shown < 25:
+                          print(f"::error::{kind}: {item}")
+                          shown += 1
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as s:
+                  s.write("## Loaded-set verification failed\n\n")
+                  for kind in ("missing", "mismatched", "failed"):
+                      s.write(f"### {kind} ({len(problems[kind])})\n")
+                      for item in problems[kind]:
+                          s.write(f"- {item}\n")
+          sys.exit(1)
           PY
 
       - name: Scan logs for plugin failure signatures
