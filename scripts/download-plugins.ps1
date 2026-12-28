@@ -61,16 +61,17 @@ function Fail {
 }
 
 # --- Version helpers -------------------------------------------------------
-# Jenkins core and plugin versions are dotted-numeric in practice ("2.506",
-# "2.164.3", "5.7.1"). Parse the leading dotted-numeric prefix into a
-# (major, minor, patch) tuple; never compare version strings directly,
-# because "2.10" sorts below "2.9" as text.
+# Jenkins plugin versions are dotted/hyphenated numeric in practice ("2.506",
+# "2.164.3", "5.7.1", "4.5.14-150.v7a_b_9d17134a_5"). Parse the leading
+# numeric prefix into a component tuple, treating BOTH '.' and '-' as
+# separators ("4.5.14-150.v..." -> (4,5,14,150)); never compare version
+# strings directly, because "2.10" sorts below "2.9" as text.
 
 function ConvertTo-VersionTuple {
     param([string]$Version)
     $parts = @()
     if ($Version) {
-        foreach ($segment in ($Version -split '\.')) {
+        foreach ($segment in ($Version -split '[.-]')) {
             if ($segment -match '^(\d+)') {
                 $parts += [long]$Matches[1]
             }
@@ -85,12 +86,22 @@ function ConvertTo-VersionTuple {
 
 function Compare-Version {
     # Returns -1 when A < B, 1 when A > B, 0 when equal (numeric tuples).
+    # ALL components are significant, not just the first three: Jenkins API
+    # plugins differ past the third component ("2.30.1.80-261" vs
+    # "2.30.1.82-277", "4.5.14-150.v..." vs "4.5.14-269.v...") and treating
+    # them as equal let stale versions satisfy higher minimums.
     param([string]$A, [string]$B)
     $ta = ConvertTo-VersionTuple $A
     $tb = ConvertTo-VersionTuple $B
-    for ($i = 0; $i -lt 3; $i++) {
-        if ($ta[$i] -lt $tb[$i]) { return -1 }
-        if ($ta[$i] -gt $tb[$i]) { return 1 }
+    # $left/$right, NOT $a/$b: those names alias the [string] parameters
+    # $A/$B case-insensitively and coerce the tuple elements to strings,
+    # making "10" -lt "9" lexicographically true.
+    $n = [Math]::Max($ta.Count, $tb.Count)
+    for ($i = 0; $i -lt $n; $i++) {
+        $left = if ($i -lt $ta.Count) { $ta[$i] } else { [long]0 }
+        $right = if ($i -lt $tb.Count) { $tb[$i] } else { [long]0 }
+        if ($left -lt $right) { return -1 }
+        if ($left -gt $right) { return 1 }
     }
     return 0
 }
@@ -201,13 +212,38 @@ function Get-EntryDependencies {
     return @($prop.Value)
 }
 
+function Select-VersionForMinimum {
+    # Version for a dependency minimum: the declared version as-is when that
+    # exact version exists and is core-compatible, else the newest compatible
+    # >= the minimum (design D3). Returns
+    #   @{ Chosen = <version>; Entry = <dataset entry> }
+    # or $null when nothing compatible satisfies the minimum.
+    param($Versions, [string]$Minimum, [string]$TargetCore)
+    $prop = $Versions.PSObject.Properties[$Minimum]
+    if ($prop) {
+        $candidate = $prop.Value
+        $rc = [string]$candidate.requiredCore
+        if ([string]::IsNullOrWhiteSpace($rc)) { $rc = "1.0" }
+        if (Test-CoreCompatible -RequiredCore $rc -TargetCore $TargetCore) {
+            return @{ Chosen = $Minimum; Entry = $candidate }
+        }
+    }
+    $chosen = Select-NewestCompatibleVersion -Versions $Versions -TargetCore $TargetCore -MinVersion $Minimum
+    if (-not $chosen) { return $null }
+    return @{ Chosen = $chosen; Entry = $Versions.PSObject.Properties[$chosen].Value }
+}
+
 # --- Resolution ---------------------------------------------------------------
 
 function Resolve-PluginSet {
-    # Walks the requested plugins and their non-optional dependencies, choosing
-    # versions compatible with $TargetCore. Dependency versions are taken as
-    # declared, falling back to the newest compatible >= declared version only
-    # when the declared one needs a newer core (design D3). Returns
+    # Walks the requested plugins and their dependencies, choosing versions
+    # compatible with $TargetCore. Dependency versions are taken as declared,
+    # falling back to the newest compatible >= declared version only when the
+    # declared one needs a newer core (design D3). Optional dependency
+    # minimums are enforced only when the optional plugin is already (or ends
+    # up) in the set: the recorded floor upgrades the selection like a
+    # required minimum; a plugin absent from the set stays absent. Explicit
+    # `name:version` pins keep their exact version. Returns
     #   @{ Selected = name->version; SelectedEntry = name->dataset entry; Reasons = name->requested|dependency }
     # Fails (Fail) on unknown plugins, impossible pins, or unresolvable constraints.
     param($Dataset, $Requested, [string]$TargetCore)
@@ -216,6 +252,8 @@ function Resolve-PluginSet {
     $selectedEntry = @{}   # name -> dataset entry for the chosen version
     $reasons = @{}         # name -> 'requested' | 'dependency'
     $depsProcessed = @{}   # "name@version" -> $true
+    $optionalMin = @{}     # name -> highest optional minimum seen
+    $pinned = @{}          # name -> $true when selected via an explicit pin
     $queue = New-Object System.Collections.Queue
     foreach ($r in $Requested) {
         $queue.Enqueue(@{ Name = $r.Name; Pinned = $r.PinnedVersion; DepMin = $null; FromRequest = $true })
@@ -240,28 +278,17 @@ function Resolve-PluginSet {
                 Fail "Plugin '$name' is pinned to version $($item.Pinned) which requires Jenkins core $requiredCore, newer than the target $TargetCore."
             }
             $chosen = $item.Pinned
+            $pinned[$name] = $true
         }
         elseif ($item.DepMin) {
             # Dependency: use the declared version as-is when it is compatible;
             # otherwise fall back to the newest compatible >= declared.
-            $chosen = $null
-            $prop = $versions.PSObject.Properties[$item.DepMin]
-            if ($prop) {
-                $candidate = $prop.Value
-                $rc = [string]$candidate.requiredCore
-                if ([string]::IsNullOrWhiteSpace($rc)) { $rc = "1.0" }
-                if (Test-CoreCompatible -RequiredCore $rc -TargetCore $TargetCore) {
-                    $chosen = $item.DepMin
-                    $entry = $candidate
-                }
+            $floorSel = Select-VersionForMinimum -Versions $versions -Minimum $item.DepMin -TargetCore $TargetCore
+            if ($null -eq $floorSel) {
+                Fail "No version of plugin '$name' compatible with Jenkins core $TargetCore at version >= $($item.DepMin) was found in the update-center dataset."
             }
-            if (-not $chosen) {
-                $chosen = Select-NewestCompatibleVersion -Versions $versions -TargetCore $TargetCore -MinVersion $item.DepMin
-                if (-not $chosen) {
-                    Fail "No version of plugin '$name' compatible with Jenkins core $TargetCore at version >= $($item.DepMin) was found in the update-center dataset."
-                }
-                $entry = $versions.PSObject.Properties[$chosen].Value
-            }
+            $chosen = $floorSel.Chosen
+            $entry = $floorSel.Entry
         }
         else {
             $chosen = Select-NewestCompatibleVersion -Versions $versions -TargetCore $TargetCore -MinVersion $null
@@ -269,6 +296,21 @@ function Resolve-PluginSet {
                 Fail "No version of plugin '$name' compatible with Jenkins core $TargetCore was found in the update-center dataset."
             }
             $entry = $versions.PSObject.Properties[$chosen].Value
+        }
+
+        # Apply a recorded optional floor (design D2): the plugin is in the set
+        # via another path, so the optional minimum acts like a required one.
+        # Pins are exempt - the audit reports the conflict instead.
+        if ((-not $item.Pinned) -and $optionalMin.ContainsKey($name)) {
+            $floor = $optionalMin[$name]
+            if ((Compare-Version $chosen $floor) -lt 0) {
+                $floorSel = Select-VersionForMinimum -Versions $versions -Minimum $floor -TargetCore $TargetCore
+                if (($null -ne $floorSel) -and ((Compare-Version $floorSel.Chosen $chosen) -gt 0)) {
+                    $chosen = $floorSel.Chosen
+                    $entry = $floorSel.Entry
+                }
+                # An unsatisfiable floor is left to the audit to report.
+            }
         }
 
         if ($item.FromRequest) { $reasons[$name] = 'requested' }
@@ -292,13 +334,57 @@ function Resolve-PluginSet {
         if (-not $depsProcessed.ContainsKey($key)) {
             $depsProcessed[$key] = $true
             foreach ($dep in (Get-EntryDependencies -Entry $entry)) {
-                if ($dep.optional) { continue }
+                if ($dep.optional) {
+                    # Record the floor. When the optional plugin is already in
+                    # the set and not pinned, route the floor through the queue
+                    # so the standard upgrade machinery applies it (design D2).
+                    $depName = [string]$dep.name
+                    $depVer = [string]$dep.version
+                    $prev = $optionalMin[$depName]
+                    if ((-not $prev) -or ((Compare-Version $depVer $prev) -gt 0)) {
+                        $optionalMin[$depName] = $depVer
+                    }
+                    if ($selected.ContainsKey($depName) -and (-not $pinned.ContainsKey($depName))) {
+                        $queue.Enqueue(@{ Name = $depName; Pinned = $null; DepMin = $optionalMin[$depName]; FromRequest = $false })
+                    }
+                    continue
+                }
                 $queue.Enqueue(@{ Name = [string]$dep.name; Pinned = $null; DepMin = [string]$dep.version; FromRequest = $false })
             }
         }
     }
 
     return @{ Selected = $selected; SelectedEntry = $selectedEntry; Reasons = $reasons }
+}
+
+function Get-DependencyViolations {
+    # Cross-checks the resolved set against the dataset the way Jenkins does
+    # at plugin-load time: every required dependency must be present at or
+    # above its declared minimum, and every optional dependency that IS in the
+    # set must be at or above its declared minimum (missing optionals are
+    # fine). Returns an array of human-readable violations; empty means clean.
+    param($Selected, $SelectedEntry)
+    $violations = @()
+    foreach ($n in ($Selected.Keys | Sort-Object)) {
+        $entry = $SelectedEntry[$n]
+        foreach ($dep in (Get-EntryDependencies -Entry $entry)) {
+            $depName = [string]$dep.name
+            $depMin = [string]$dep.version
+            $kind = 'requires'
+            if ($dep.optional) {
+                if (-not $Selected.ContainsKey($depName)) { continue }
+                $kind = 'optionally requires'
+            }
+            if (-not $Selected.ContainsKey($depName)) {
+                $violations += ("{0}@{1} {2} {3} >= {4} but {3} is not in the resolved set" -f $n, $Selected[$n], $kind, $depName, $depMin)
+                continue
+            }
+            if ((Compare-Version $Selected[$depName] $depMin) -lt 0) {
+                $violations += ("{0}@{1} {2} {3} >= {4} but {3}@{5} is selected" -f $n, $Selected[$n], $kind, $depName, $depMin, $Selected[$depName])
+            }
+        }
+    }
+    return $violations
 }
 
 # --- Self test (verification helper: comparisons + resolution scenarios) ------
@@ -336,6 +422,10 @@ if ($SelfTest) {
     Assert-True (Test-CoreCompatible -RequiredCore '2.164.3' -TargetCore '2.506') "compatible: required 2.164.3 <= target 2.506"
     Assert-True (-not (Test-CoreCompatible -RequiredCore '2.520' -TargetCore '2.506')) "incompatible: required 2.520 > target 2.506"
     Assert-True ((ConvertTo-VersionTuple '2.6-beta-1')[1] -eq 6) "prefix parse: '2.6-beta-1' -> (2, 6, 0)"
+    Assert-True ((Compare-Version '4.5.14-150.v7a_b_9d17134a_5' '4.5.14-269.vfa_2321039a_83') -lt 0) "hyphen separator: 4.5.14-150 < 4.5.14-269 (regression: '-' suffix was dropped by the parser)"
+    Assert-True ((Compare-Version '2.30.1.80-261.v00c0e2618ec3' '2.30.1.82-277.v70ca_0b_877184') -lt 0) "deep component: 2.30.1.80-261 < 2.30.1.82-277 (regression: only the first 3 components were compared)"
+    Assert-True ((Compare-Version '1.30' '1.30.1') -lt 0) "zero padding: 1.30 < 1.30.1"
+    Assert-True ((Compare-Version '4002.v80ca_d0f47d7f' '4303.v8fa_2a_581f0a_6') -lt 0) "jenkins date versions: 4002.v80ca < 4303.v8fa"
 
     # -- resolution on a synthetic dataset --
     $syntheticJson = @'
@@ -373,6 +463,22 @@ if ($SelfTest) {
     },
     "needsfallback": {
       "1.0": { "requiredCore": "2.400", "dependencies": [ { "name": "lib2", "optional": false, "version": "3.0" } ] }
+    },
+    "agg": {
+      "1.0": { "requiredCore": "2.400", "dependencies": [ { "name": "pipe", "optional": false, "version": "1.0" } ] }
+    },
+    "kube": {
+      "1.0": { "requiredCore": "2.400", "dependencies": [
+        { "name": "pipe", "optional": true,  "version": "2.0" },
+        { "name": "ext",  "optional": true,  "version": "1.0" } ] }
+    },
+    "pipe": {
+      "1.0": { "requiredCore": "2.300", "dependencies": [] },
+      "2.0": { "requiredCore": "2.450", "dependencies": [ { "name": "base", "optional": false, "version": "1.1" } ] },
+      "3.0": { "requiredCore": "2.800", "dependencies": [] }
+    },
+    "ext": {
+      "1.0": { "requiredCore": "2.200", "dependencies": [] }
     }
   }
 }
@@ -399,6 +505,26 @@ if ($SelfTest) {
     # declared dependency version incompatible with core -> newest compatible >= declared
     $r4 = Resolve-PluginSet -Dataset $ds -Requested @(@{ Name = 'needsfallback'; PinnedVersion = $null }) -TargetCore $target
     Assert-True ($r4.Selected['lib2'] -eq '3.5') "resolution: declared dep 3.0 needs core 2.800 -> falls back to newest compatible >= declared (3.5)"
+
+    # optional minimum enforced when the optional plugin is already in the set (design D2)
+    $r5 = Resolve-PluginSet -Dataset $ds -Requested @(@{ Name = 'agg'; PinnedVersion = $null }, @{ Name = 'kube'; PinnedVersion = $null }) -TargetCore $target
+    Assert-True ($r5.Selected['pipe'] -eq '2.0') "optional floor: pipe pinned-as-declared 1.0 upgraded to 2.0 by kube's optional >= 2.0 (3.0 needs core 2.800)"
+    Assert-True ($r5.Selected['base'] -eq '1.1') "optional floor cascade: upgraded pipe@2.0 pulls base >= 1.1"
+    Assert-True ($r5.Selected.ContainsKey('ext') -eq $false) "optional floor: absent optional 'ext' stays absent"
+
+    # explicit pin stays exact even below an optional minimum; the audit reports it
+    $r6 = Resolve-PluginSet -Dataset $ds -Requested @(@{ Name = 'kube'; PinnedVersion = $null }, @{ Name = 'pipe'; PinnedVersion = '1.0' }) -TargetCore $target
+    Assert-True ($r6.Selected['pipe'] -eq '1.0') "optional floor: explicit pin (pipe:1.0) stays exact, not upgraded"
+
+    # post-resolution audit
+    Assert-True ((@(Get-DependencyViolations -Selected $r5.Selected -SelectedEntry $r5.SelectedEntry)).Count -eq 0) "audit: clean resolved set (r5) reports no violations"
+    Assert-True ((@(Get-DependencyViolations -Selected $r1.Selected -SelectedEntry $r1.SelectedEntry)).Count -eq 0) "audit: clean resolved set (r1) reports no violations"
+    $v6 = @(Get-DependencyViolations -Selected $r6.Selected -SelectedEntry $r6.SelectedEntry)
+    Assert-True (($v6 | Where-Object { $_ -like 'kube@1.0 optionally requires pipe >= 2.0 but pipe@1.0 is selected' }).Count -eq 1) "audit: pin below an optional minimum is reported naming the pair"
+    $badSel = @{ 'app' = '1.0'; 'lib' = '2.0' }
+    $badEntry = @{ 'app' = $ds.plugins.app.'1.0'; 'lib' = $ds.plugins.lib.'2.0' }
+    $v7 = @(Get-DependencyViolations -Selected $badSel -SelectedEntry $badEntry)
+    Assert-True (($v7 | Where-Object { $_ -like '*base is not in the resolved set*' }).Count -ge 1) "audit: missing required dependency is reported naming the pair"
 
     # failure paths
     Assert-FailMessage -Block { Resolve-PluginSet -Dataset $ds -Requested @(@{ Name = 'ghost'; PinnedVersion = $null }) -TargetCore $target } -ExpectedSubstring "Unknown plugin 'ghost'" "resolution: unknown plugin fails naming the plugin"
@@ -434,6 +560,13 @@ $resolved = Resolve-PluginSet -Dataset $dataset -Requested $requested -TargetCor
 $selected = $resolved.Selected
 $selectedEntry = $resolved.SelectedEntry
 $reasons = $resolved.Reasons
+
+# --- Post-resolution audit (fail fast, before any download) ------------------
+
+$violations = @(Get-DependencyViolations -Selected $selected -SelectedEntry $selectedEntry)
+if ($violations.Count -gt 0) {
+    Fail ("Resolved set violates {0} dependency minimum(s) - the bundle would fail to load in Jenkins:`n  - {1}" -f $violations.Count, ($violations -join "`n  - "))
+}
 
 # --- Downloads ---------------------------------------------------------------
 

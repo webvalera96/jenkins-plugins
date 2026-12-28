@@ -16,8 +16,10 @@
 #
 # Plugin short names: https://plugins.jenkins.io (use the "Artifact ID"), lowercase.
 #
-# Pushing a change to this file triggers the release pipeline
-# (.github/workflows/release.yml): build -> smoke-test -> GitHub release.
+# Pushing a change to this file, the downloader script
+# (scripts/download-plugins.ps1), or the release workflow itself triggers the
+# pipeline (.github/workflows/release.yml): self-test -> build -> smoke-test
+# -> GitHub release.
 
 # --- Pipeline (workflow) -------------------------------------------------
 workflow-aggregator          # "Pipeline" - the metapackage for workflow jobs

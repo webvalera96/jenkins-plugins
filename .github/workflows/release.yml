@@ -4,6 +4,8 @@ on:
   push:
     paths:
       - 'plugins.txt'
+      - 'scripts/download-plugins.ps1'
+      - '.github/workflows/release.yml'
   workflow_dispatch:
     inputs:
       jenkinsVersion:
@@ -19,6 +21,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Self-test the downloader
+        run: pwsh -NoProfile -File scripts/download-plugins.ps1 -SelfTest
 
       - name: Resolve and download plugins
         run: >
@@ -83,14 +88,46 @@ jobs:
           docker logs jenkins-smoke
           exit 1
 
-      - name: Scan logs for plugin failures
+      - name: Verify loaded plugin set against the manifest
         run: |
-          if docker logs jenkins-smoke 2>&1 | grep -E "MissingDependencyException|dependencies missing|dependency missing|Skipping plugin .* was not loaded"; then
-            echo "::error::Plugin dependency failures detected in Jenkins startup log"
+          python3 - <<'PY'
+          import json, sys, urllib.request
+
+          with open("bundle/plugins/plugins-manifest.json") as f:
+              manifest = json.load(f)
+          expected = {p["name"]: p["version"] for p in manifest["plugins"]}
+
+          url = ("http://localhost:8080/pluginManager/api/json"
+                 "?tree=plugins[shortName,version,hasFailed]")
+          with urllib.request.urlopen(url, timeout=30) as resp:
+              loaded = {p["shortName"]: p for p in json.load(resp)["plugins"]}
+
+          missing = [n for n in sorted(expected) if n not in loaded]
+          mismatched = [f"{n}: manifest {expected[n]} vs loaded {loaded[n]['version']}"
+                        for n in sorted(expected)
+                        if n in loaded and loaded[n]["version"] != expected[n]]
+          failed = [n for n in sorted(expected)
+                    if n in loaded and loaded[n].get("hasFailed")]
+          if missing or mismatched or failed:
+              print("::error::Loaded plugin set does not match plugins-manifest.json")
+              for m in missing:
+                  print(f"  missing: {m}")
+              for m in mismatched:
+                  print(f"  version mismatch: {m}")
+              for m in failed:
+                  print(f"  failed to load: {m}")
+              sys.exit(1)
+          print(f"All {len(expected)} manifest plugins are loaded at the manifest version")
+          PY
+
+      - name: Scan logs for plugin failure signatures
+        run: |
+          if docker logs jenkins-smoke 2>&1 | grep -E "MissingDependencyException|requires plugin|Skipping plugin .* because|failed to load|SecurityException|NoClassDefFoundError|NoSuchMethodError"; then
+            echo "::error::Plugin failure signatures detected in the Jenkins startup log"
             docker logs jenkins-smoke
             exit 1
           fi
-          echo "No plugin failures in the startup log"
+          echo "No plugin failure signatures in the startup log"
 
       - name: Cleanup
         if: always()

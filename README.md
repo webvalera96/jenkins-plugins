@@ -19,16 +19,22 @@ source URL, and SHA-256 for provenance.
 ## For maintainers
 
 Edit [`plugins.txt`](plugins.txt) (one plugin short name per line, `#`
-comments, `name:version` to pin) and push to `main`. The
-[release workflow](.github/workflows/release.yml) then automatically:
+comments, `name:version` to pin) and push to `main`. A push touching
+`plugins.txt`, the [downloader script](scripts/download-plugins.ps1), or the
+[release workflow](.github/workflows/release.yml) itself triggers a build.
+The release workflow then automatically:
 
-1. **build** — resolves each listed plugin plus all non-optional transitive
-   dependencies to versions compatible with the target core (default 2.506)
-   using `updates.jenkins.io/current/plugin-versions.json`, downloads every
-   `.hpi`, verifies its SHA-256 against the dataset, and packs the zip;
+1. **build** — runs the downloader self-test, then resolves each listed
+   plugin plus all non-optional transitive dependencies to versions
+   compatible with the target core (default 2.506) using
+   `updates.jenkins.io/current/plugin-versions.json`, audits the resolved set
+   against every declared dependency minimum (required and optional), and
+   only then downloads every `.hpi`, verifies its SHA-256 against the
+   dataset, and packs the zip;
 2. **smoke-test** — boots `jenkins/jenkins:2.506-alpine-jdk21` on the amd64
-   runner with the bundle mounted as `/var/jenkins_home/plugins` and fails on
-   any missing/broken plugin;
+   runner with the bundle mounted as `/var/jenkins_home/plugins` and verifies
+   the loaded plugin set against `plugins-manifest.json` before allowing a
+   release;
 3. **release** — publishes tag `core-2.506-<YYYYMMDD>` (suffixed `-HHMM` on a
    same-day re-run) with the zip as the asset, notes naming the source commit
    and plugin count.
