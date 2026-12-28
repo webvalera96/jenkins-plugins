@@ -90,16 +90,24 @@ jobs:
 
       - name: Verify loaded plugin set against the manifest
         run: |
+          # The setup wizard is active on a fresh home, so anonymous users have
+          # no admin rights: authenticate with the generated initial password.
+          JENKINS_ADMIN_PW=$(docker exec jenkins-smoke cat /var/jenkins_home/secrets/initialAdminPassword)
+          export JENKINS_ADMIN_PW
           python3 - <<'PY'
-          import json, sys, urllib.request
+          import base64, json, os, sys, urllib.request
 
+          pw = os.environ["JENKINS_ADMIN_PW"]
           with open("bundle/plugins/plugins-manifest.json") as f:
               manifest = json.load(f)
           expected = {p["name"]: p["version"] for p in manifest["plugins"]}
 
           url = ("http://localhost:8080/pluginManager/api/json"
                  "?tree=plugins[shortName,version,hasFailed]")
-          with urllib.request.urlopen(url, timeout=30) as resp:
+          req = urllib.request.Request(url)
+          req.add_header("Authorization",
+                         "Basic " + base64.b64encode(f"admin:{pw}".encode()).decode())
+          with urllib.request.urlopen(req, timeout=30) as resp:
               loaded = {p["shortName"]: p for p in json.load(resp)["plugins"]}
 
           missing = [n for n in sorted(expected) if n not in loaded]
