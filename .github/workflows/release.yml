@@ -179,16 +179,19 @@ jobs:
       - name: Diagnose on failure
         if: failure()
         run: |
-          # GitHub caps step annotations at 10 - keep the most decisive facts.
-          PW=$(docker exec jenkins-smoke cat /var/jenkins_home/secrets/initialAdminPassword 2>/dev/null)
-          echo "::error::pw file: $(docker exec jenkins-smoke sh -c 'ls -la /var/jenkins_home/secrets/initialAdminPassword 2>&1' | head -1)"
-          echo "::error::jpi files seen by Jenkins (container): $(docker exec jenkins-smoke sh -c 'ls /var/jenkins_home/plugins/*.jpi 2>/dev/null | wc -l')"
-          echo "::error::jpi files in runner bundle dir: $(ls bundle/plugins/*.jpi 2>/dev/null | wc -l)"
-          INSIDE=$(docker exec jenkins-smoke sh -c "curl -sg -u admin:$PW 'http://127.0.0.1:8080/pluginManager/api/json?tree=plugins[shortName]' 2>/dev/null" | python3 -c "import json,sys; d=json.load(sys.stdin); print(len(d.get('plugins',[])), 'plugins')" 2>/dev/null || echo unparseable)
-          echo "::error::API inside container: $INSIDE"
-          OUTSIDE=$(curl -sg -u "admin:$PW" 'http://localhost:8080/pluginManager/api/json?tree=plugins[shortName]' 2>/dev/null | python3 -c "import json,sys; d=json.load(sys.stdin); print(len(d.get('plugins',[])), 'plugins')" 2>/dev/null || echo unparseable)
-          echo "::error::API from runner: $OUTSIDE"
-          docker logs jenkins-smoke 2>&1 | grep -iE "severe|error|exception|fully up|initializ|wizard|skipping|requires|listed plugin" | tail -5 | while IFS= read -r l; do echo "::error::log: ${l:0:300}"; done
+          # GitHub caps step annotations at 10 per step - two steps below.
+          echo "::error::plugins dir from container: $(docker exec jenkins-smoke sh -c 'ls -la /var/jenkins_home/plugins | head -6 | tr "\n" "|"')"
+          echo "::error::plugins dir stat: $(docker exec jenkins-smoke sh -c 'stat -c "%U %G %a %n" /var/jenkins_home/plugins')"
+          echo "::error::first jpi stat: $(docker exec jenkins-smoke sh -c 'stat -c "%U %G %a %s %n" /var/jenkins_home/plugins/*.jpi 2>/dev/null | head -2 | tr "\n" "|"')"
+          echo "::error::init phases: $(docker logs jenkins-smoke 2>&1 | grep -E "Listed all plugins|Prepared all plugins|Started all plugins|Started initialization" | tr "\n" "|")"
+          echo "::error::war extraction: $(docker logs jenkins-smoke 2>&1 | grep -iE "extraction|webroot" | tr "\n" "|")"
+          docker logs jenkins-smoke 2>&1 | grep -B6 "rethrowAsIOException" | grep -vE "^\s+at " | head -4 | while IFS= read -r l; do echo "::error::exc: ${l:0:280}"; done
+          docker logs jenkins-smoke 2>&1 | grep -A12 "rethrowAsIOException" | grep -E "^(java|Caused|org|java.io|java.nio)" | head -4 | while IFS= read -r l; do echo "::error::exc-head: ${l:0:280}"; done
+
+      - name: Diagnose on failure part 2
+        if: failure()
+        run: |
+          docker logs jenkins-smoke 2>&1 | sed -n '10,40p' | while IFS= read -r l; do echo "::error::raw: ${l:0:280}"; done
 
       - name: Scan logs for plugin failure signatures
         run: |
